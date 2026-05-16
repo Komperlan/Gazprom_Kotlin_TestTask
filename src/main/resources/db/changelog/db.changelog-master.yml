@@ -1,0 +1,188 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-subscriptions
+      author: developer
+      changes:
+        - createTable:
+            tableName: subscriptions
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: service_name
+                  type: varchar(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tariff_name
+                  type: varchar(120)
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: numeric(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: varchar(3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: subscriptions
+            indexName: idx_subscriptions_user_id
+            columns:
+              - column:
+                  name: user_id
+        - createIndex:
+            tableName: subscriptions
+            indexName: idx_subscriptions_status
+            columns:
+              - column:
+                  name: status
+        - createIndex:
+            tableName: subscriptions
+            indexName: idx_subscriptions_service_name
+            columns:
+              - column:
+                  name: service_name
+        - createIndex:
+            tableName: subscriptions
+            indexName: idx_subscriptions_end_date
+            columns:
+              - column:
+                  name: end_date
+  - changeSet:
+      id: 002-create-status-history
+      author: developer
+      changes:
+        - createTable:
+            tableName: subscription_status_history
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: subscription_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: old_status
+                  type: varchar(20)
+              - column:
+                  name: new_status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(255)
+              - column:
+                  name: changed_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: subscription_status_history
+            baseColumnNames: subscription_id
+            referencedTableName: subscriptions
+            referencedColumnNames: id
+            constraintName: fk_status_history_subscription
+            onDelete: CASCADE
+        - createIndex:
+            tableName: subscription_status_history
+            indexName: idx_status_history_subscription_id
+            columns:
+              - column:
+                  name: subscription_id
+  - changeSet:
+      id: 003-create-notifications
+      author: developer
+      changes:
+        - createTable:
+            tableName: subscription_notifications
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: subscription_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: varchar(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scheduled_for
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sent_at
+                  type: timestamp with time zone
+        - addForeignKeyConstraint:
+            baseTableName: subscription_notifications
+            baseColumnNames: subscription_id
+            referencedTableName: subscriptions
+            referencedColumnNames: id
+            constraintName: fk_notifications_subscription
+            onDelete: CASCADE
+        - createIndex:
+            tableName: subscription_notifications
+            indexName: idx_notifications_subscription_id
+            columns:
+              - column:
+                  name: subscription_id
